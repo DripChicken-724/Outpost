@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Outpost is a browser-style start page with its own searchable directory, six search engines, tabs, and bookmarks.">
+<title>Outpost Browser</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap">
+<style>
+:root{--ink:#172521;--muted:#545e53;--faint:#aebcb1;--paper:#f0f1e9;--white:#fafbf5;--line:#d8dbd0;--dark:#182621;--dark-line:#33443b;--green:#def38c;--font:'General Sans',system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--xs:.75rem;--sm:.875rem;--base:1rem;--lg:1.25rem;--xl:clamp(1.75rem,3vw,2.25rem);--pad:clamp(1rem,4vw,4rem)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 var(--base)/1.5 var(--font);min-width:0}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{border:0;background:none;padding:0}
+button:disabled{opacity:.34;cursor:default}
+a{color:inherit;text-decoration:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #6b8d2b;outline-offset:3px}
+.visually-hidden,.skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip:focus{position:absolute;z-index:5;top:8px;left:8px;padding:12px;background:var(--green)}
+.icon{height:19px;width:19px;vertical-align:middle;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.shell{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:224px minmax(0,1fr)}
+.rail{display:flex;flex-direction:column;min-width:0;background:var(--dark);color:#eaf0e7;padding:25px 16px 18px}
+.wordmark{display:flex;align-items:center;gap:12px;margin:0 6px 43px;text-align:left;min-height:44px}
+.brand-icon{color:var(--green);display:grid;place-items:center;width:37px;height:37px;border:1px solid #687c5c;border-radius:10px}
+.brand-icon .icon{width:24px;height:24px}
+.wordmark strong{font-size:var(--lg);letter-spacing:-.05em;line-height:1;display:block}
+.label,.eyebrow,.wordmark small{font:500 var(--xs)/1.35 var(--mono);letter-spacing:.085em;text-transform:uppercase}
+.wordmark small{display:block;color:var(--faint);margin-top:5px}
+.rail-label{color:var(--faint);margin:0 12px 9px}
+.rail nav{display:grid;gap:4px}
+.rail-item{display:flex;align-items:center;gap:11px;width:100%;min-height:44px;text-align:left;border-radius:7px;padding:0 12px;font-size:var(--sm);color:#dbe5d9}
+.rail-item:hover,.rail-item[aria-current=page]{background:#2a3a31;color:var(--green)}
+.rail-item .key{margin-left:auto;color:var(--faint)}
+.rail-bottom{margin-top:auto;padding-top:35px}
+.rail-bottom .rail-item{margin-bottom:13px}
+.rail-foot{padding:16px 9px 1px;border-top:1px solid var(--dark-line);color:var(--faint);display:flex;gap:9px;align-items:center;font-size:var(--xs)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#789a39;flex:none}
+.rail-foot .dot{background:var(--green)}
+.workspace{display:flex;flex-direction:column;min-width:0}
+.chrome{background:#e8ebe1;border-bottom:1px solid #cdd3c6}
+.tab-row{display:flex;gap:6px;align-items:center;padding:7px 13px 0}
+.tabs{display:flex;align-items:flex-end;gap:4px;overflow:auto;scrollbar-width:thin}
+.tab{display:flex;align-items:center;flex:none;max-width:205px;border:1px solid transparent;border-radius:9px 9px 0 0;color:var(--muted)}
+.tab.active{background:var(--white);border-color:#d7ddd1;border-bottom-color:var(--white);color:var(--ink)}
+.tab:hover:not(.active){background:#dee3d7}
+.tab-open{display:flex;align-items:center;gap:8px;min-height:44px;min-width:0;padding:0 11px 0 13px;font-size:var(--sm);text-align:left}
+.tab-open .icon{width:15px;height:15px}
+.tab-title{min-width:0;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab-close{width:44px;min-height:44px;border-radius:7px}
+.tab-close .icon{width:14px;height:14px}
+.icon-button{width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:8px}
+.icon-button:hover:not(:disabled),.tab-close:hover{background:#e0e5d9}
+.toolbar{display:flex;align-items:center;gap:9px;padding:8px 13px;background:var(--white);border-top:1px solid #d7ddd1;margin-top:-1px}
+.controls{display:flex;gap:2px}
+.address{display:flex;min-width:0;flex:1;align-items:center;gap:9px;border:1px solid var(--line);border-radius:8px;background:var(--paper);min-height:44px;padding:0 9px 0 13px}
+.address>.icon{width:16px;height:16px;color:var(--muted)}
+.address input,.search-box input{flex:1;min-width:0;border:0;background:none;outline:none;padding:0;height:42px}
+.address:focus-within,.search-box:focus-within{outline:2px solid #739443;outline-offset:1px}
+.address input:focus-visible,.search-box input:focus-visible{outline:none}
+.address input{font-size:var(--sm)}
+kbd,.key{font:500 var(--xs)/1.3 var(--mono)}
+kbd{border:1px solid #cfd6c7;border-radius:4px;color:var(--muted);padding:3px 6px;white-space:nowrap}
+.toolbar .saved{color:#547025;background:#e8efda}
+.toolbar .saved svg{fill:#d7ebaa}
+main{width:100%;flex:1;min-width:0}
+.content{width:100%;max-width:1260px;margin:auto;padding:36px var(--pad) 28px}
+.hero{background:#202f28;color:#f0f5e9;border-radius:12px;overflow:hidden;position:relative;min-height:217px;display:flex;align-items:center;isolation:isolate}
+.hero-text{padding:28px 32px;position:relative;z-index:1}
+.hero .eyebrow{display:flex;align-items:center;gap:9px;margin:0 0 15px;color:var(--green)}
+.hero .eyebrow .dot{background:var(--green)}
+h1,h2,p{margin:0}
+h1{font-size:var(--xl);line-height:1.12;letter-spacing:-.04em;font-weight:650;overflow-wrap:anywhere}
+.hero p:not(.eyebrow){margin-top:12px;color:#c5d0c3;max-width:330px;font-size:var(--sm)}
+.field-art{position:absolute;inset:0 0 0 auto;width:53%;height:100%;opacity:.94}
+.search-panel{background:var(--white);border:1px solid var(--line);border-radius:11px;margin-top:18px;padding:20px}
+.search-box{display:flex;align-items:center;gap:11px;border:1px solid #cbd4c3;border-radius:8px;background:#fff;padding:5px 5px 5px 13px;color:var(--ink)}
+.search-box>.icon{color:#657362}
+.search-box input::placeholder,.address input::placeholder{color:#5d685d;opacity:1}
+.action{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 13px;min-height:44px;max-width:100%;background:var(--green);color:#203012;border:1px solid #c9de79;border-radius:6px;white-space:nowrap;font-size:var(--sm);font-weight:700}
+.action:hover{background:#d4ed72}
+.sub-action{display:inline-flex;align-items:center;gap:8px;justify-content:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:7px;background:var(--white);font-size:var(--sm);font-weight:650}
+.sub-action:hover{background:#e8edde}
+.engine-row{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:12px}
+.engine-row .label{margin-right:5px;color:var(--muted)}
+.engine{display:inline-flex;gap:6px;align-items:center;justify-content:center;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:7px;color:var(--muted);white-space:nowrap;font-size:var(--sm)}
+.engine:hover{background:#eef1e6}
+.engine[aria-pressed=true]{color:#2c431b;background:#eaf0db;border-color:#bdcca6;font-weight:700}
+.engine .icon{height:15px;width:15px}
+.engine-symbol{font-weight:700;line-height:1;width:15px;text-align:center}
+.engine-info{color:var(--muted);font-size:var(--xs);margin-top:9px}
+.quick{margin-top:26px}
+.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
+.section-head h2{font-size:var(--lg);letter-spacing:-.035em}
+.section-head .label{color:var(--muted)}
+.shortcut-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.shortcut{display:flex;text-align:left;min-width:0;align-items:center;gap:9px;padding:13px 11px;min-height:72px;background:var(--white);border:1px solid var(--line);border-radius:8px}
+.shortcut:hover{border-color:#a1b291;background:#f5f8ed}
+.shortcut>span:nth-child(2){min-width:0;overflow-wrap:anywhere;flex:1}
+.shortcut-name{display:block;font-weight:650;font-size:var(--sm)}
+.shortcut-host{display:block;color:var(--muted);font-size:var(--xs)}
+.shortcut-icon{width:30px;height:30px;flex:none;display:grid;place-items:center;background:#e9efdf;color:#466337;border-radius:6px}
+.shortcut-icon .icon,.shortcut>.icon{width:15px;height:15px}
+.shortcut>.icon{color:var(--muted)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:6px var(--pad);border-top:1px solid var(--line);color:var(--muted);font-size:var(--xs)}
+.footer-state{display:flex;align-items:center;gap:8px}
+.foot button{min-height:44px;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:17px}
+.page-head .eyebrow{color:#557137;margin-bottom:10px}
+.page-head p:not(.eyebrow){margin-top:9px;color:var(--muted)}
+.list{display:grid;gap:8px;margin-top:16px}
+.result{display:flex;align-items:center;gap:12px;background:var(--white);border:1px solid var(--line);border-radius:8px;padding:6px 10px 6px 15px}
+.result-open{display:block;text-align:left;flex:1;min-width:0;min-height:44px;padding:8px 0;overflow-wrap:anywhere}
+.result-open:hover strong{text-decoration:underline;text-underline-offset:3px}
+.result-open span{display:block;color:var(--muted);font-size:var(--sm)}
+.result-open .host{font:500 var(--xs)/1.45 var(--mono);color:#547037}
+.result .icon-button{width:44px}
+.empty,.notice{border:1px solid var(--line);border-radius:8px;background:var(--white);padding:16px;color:var(--muted);font-size:var(--sm);overflow-wrap:anywhere}
+.notice{margin:0 0 12px}
+.view-actions{display:flex;gap:8px;flex-wrap:wrap}
+.frame{width:100%;height:clamp(367px,65vh,900px);background:white;border:1px solid var(--line);border-radius:9px}
+.settings{display:grid;gap:10px}.setting{padding:15px;border:1px solid var(--line);border-radius:8px;background:var(--white);max-width:740px}.setting h2{font-size:var(--base);margin-bottom:5px}.setting p{color:var(--muted);font-size:var(--sm);overflow-wrap:anywhere}.setting a{text-decoration:underline;text-underline-offset:3px}.setting select{display:block;margin-top:9px;min-height:44px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:var(--paper)}
+.feedback{color:#425d2c;font-size:var(--sm);margin:8px 0 0}.feedback:empty{display:none}
+@media(max-width:1110px){.shell{grid-template-columns:185px minmax(0,1fr)}.shortcut-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.shell{display:block}.rail{padding:6px 12px;flex-direction:row;align-items:center;gap:8px}.wordmark{margin:0 auto 0 0;gap:6px}.wordmark small,.rail-label,.rail-item span,.rail-item .key,.rail-foot{display:none}.brand-icon{width:30px;height:30px}.brand-icon .icon{width:20px;height:20px}.wordmark strong{font-size:var(--base)}.rail nav{display:flex;gap:1px}.rail-item{width:44px;padding:0;justify-content:center}.rail-bottom{margin:0;padding:0}.rail-bottom .rail-item{margin:0}.workspace{min-height:calc(100dvh - 56px)}.content{padding-top:22px}.field-art{width:63%;opacity:.56}.hero-text{padding:22px}.hero{min-height:175px}.tab-row,.toolbar{padding-inline:7px}.toolbar{gap:4px}.controls{gap:0}.toolbar kbd,.address>.icon,.toolbar #home-button{display:none}.toolbar .icon-button{width:44px}.address{padding:0 9px}.search-panel{padding:12px}.engine-row .label{flex-basis:100%}}
+@media(max-width:395px){.hero-text{padding:19px}.field-art{width:75%;opacity:.4}.section-head .label{display:none}.shortcut{gap:6px;padding-inline:8px}.shortcut>.icon{display:none}.search-box{gap:7px;padding-left:9px}}
+@media(max-width:760px){.rail-item [data-icon]{display:inline-flex}.address>[data-icon]{display:none}}
+@media(max-width:530px){.engine-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.engine-row .label{grid-column:1/-1}.engine{padding-inline:5px;font-size:var(--xs)}.engine-symbol{display:none}.address input,.search-box input{text-overflow:ellipsis}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="rail" aria-label="Outpost workspace">
+    <button class="wordmark" id="brand" aria-label="Outpost start page"><span class="brand-icon" data-icon="compass"></span><span><strong>Outpost</strong><small>Web browser</small></span></button>
+    <p class="label rail-label">Workspace</p>
+    <nav aria-label="Workspace navigation">
+      <button class="rail-item" data-page="home" aria-label="Start page" title="Start page"><span data-icon="home"></span><span>Start page</span></button>
+      <button class="rail-item" data-page="directory" aria-label="Site directory" title="Site directory"><span data-icon="grid"></span><span>Site directory</span></button>
+      <button class="rail-item" data-page="bookmarks" aria-label="Bookmarks" title="Bookmarks"><span data-icon="star"></span><span>Bookmarks</span></button>
+      <button class="rail-item" data-page="history" aria-label="History" title="History"><span data-icon="history"></span><span>History</span></button>
+    </nav>
+    <div class="rail-bottom">
+      <button class="rail-item" data-page="settings" aria-label="Settings" title="Settings"><span data-icon="settings"></span><span>Settings</span></button>
+      <div class="rail-foot"><span class="dot"></span> Runs in your browser</div>
+    </div>
+  </aside>
+  <div class="workspace">
+    <header class="chrome">
+      <div class="tab-row"><div class="tabs" id="tabs" role="group" aria-label="Outpost tabs"></div><button id="new-tab" class="icon-button" aria-label="New tab" title="New tab" data-icon="plus"></button></div>
+      <div class="toolbar">
+        <div class="controls">
+          <button id="back" class="icon-button" aria-label="Back" title="Back" data-icon="left"></button>
+          <button id="forward" class="icon-button" aria-label="Forward" title="Forward" data-icon="right"></button>
+          <button id="reload" class="icon-button" aria-label="Reload preview" title="Reload preview" data-icon="reload"></button>
+          <button id="home-button" class="icon-button" aria-label="Go to start page" title="Go to start page" data-icon="home"></button>
+        </div>
+        <form class="address" id="address-form">
+          <span data-icon="globe"></span><label class="visually-hidden" for="address">Search or enter an address</label>
+          <input id="address" type="text" inputmode="search" autocomplete="off" spellcheck="false" maxlength="1600" placeholder="Search or enter URL">
+          <kbd title="Focus address bar with slash">/</kbd>
+        </form>
+        <button id="save" class="icon-button" aria-label="Bookmark this page" title="Bookmark this page" data-icon="star"></button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <div class="content" id="screen"></div>
+    </main>
+    <footer class="foot">
+      <span class="footer-state"><span class="dot"></span><span id="status">Ready to browse</span></span>
+      <button type="button" data-page="settings">About browser limits</button>
+    </footer>
+  </div>
+</div>
+<script>
+(() => {
+  'use strict';
+  const paths = {
+    compass:'<circle cx="12" cy="12" r="9"/><path d="m15.7 8.3-2.1 5.3-5.3 2.1 2.1-5.3z"/>',
+    home:'<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-7h6v7"/>',
+    grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    star:'<path d="m12 3 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.6-4.5 6.3-.9z"/>',
+    history:'<path d="M3 12a9 9 0 1 1 2.7 6.4M3 4v8h8m1-5v5l3 2"/>',
+    settings:'<circle cx="12" cy="12" r="3"/><path d="m9 3-.8 2.5L6 7 3.5 6.7 2 9.3l1.8 2v2.5L2 15.6l1.5 2.6L6 18l2.2 1.3L9 22h3l.8-2.7L15 18l2.5.2 1.5-2.6-1.8-1.8v-2.5L19 9.3l-1.5-2.6L15 7l-2.2-1.5L12 3z" transform="translate(1 0)"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>', x:'<path d="m6 6 12 12M18 6 6 18"/>',
+    left:'<path d="m12 19-7-7 7-7m-7 7h14"/>',right:'<path d="m12 5 7 7-7 7m7-7H5"/>',
+    reload:'<path d="M20 7v5h-5m4.2-4.3A8 8 0 1 0 20 15"/>',
+    globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/>',
+    search:'<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/>',
+    external:'<path d="M14 4h6v6m0-6-9 9m7-1v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h7"/>',
+    diagonal:'<path d="M6 18 18 6M8 6h10v10"/>',
+    book:'<path d="M12 5c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1zm0 0v14"/>',
+    code:'<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/>',
+    play:'<rect x="3" y="5" width="18" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/>',
+    map:'<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/>'
+  };
+  const icon = key => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+paths[key]+'</svg>';
+  const $ = sel => document.querySelector(sel);
+  const esc = val => String(val ?? '').replace(/[&<>"']/g, s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+  const load = (key, fallback) => {try{return JSON.parse(localStorage.getItem('outpost.v1.'+key)) ?? fallback;}catch{return fallback;}};
+  const persist = (key,value) => {try{localStorage.setItem('outpost.v1.'+key,JSON.stringify(value));return true;}catch{return false;}};
+  const engines = {
+    outpost:['Outpost','', ''],
+    google:['Google','https://www.google.com/search?q=','G'],
+    ddg:['DuckDuckGo','https://duckduckgo.com/?q=','D'],
+    bing:['Bing','https://www.bing.com/search?q=','b'],
+    brave:['Brave','https://search.brave.com/search?q=','B'],
+    startpage:['Startpage','https://www.startpage.com/sp/search?query=','S']
+  };
+  const sites = [
+    ['Wikipedia','en.wikipedia.org','Free encyclopedia of people, places, history, science, and culture.','reference articles wiki knowledge'],
+    ['GitHub','github.com','Explore open-source projects, code, and software repositories.','programming dev git developer'],
+    ['YouTube','www.youtube.com','Watch videos, tutorials, documentaries, and music.','media content'],
+    ['OpenStreetMap','www.openstreetmap.org','Explore the world with a community-built map.','maps directions geography travel'],
+    ['MDN Web Docs','developer.mozilla.org','Reference and tutorials for HTML, CSS, JavaScript, and web APIs.','programming web development code'],
+    ['Stack Overflow','stackoverflow.com','Questions and answers on programming and software development.','coding languages code developer'],
+    ['freeCodeCamp','www.freecodecamp.org','Free courses and projects for learning to code.','programming web development javascript python'],
+    ['Python Docs','docs.python.org','Official guides and reference for the Python programming language.','code coding developer'],
+    ['Rust','www.rust-lang.org','Tools and guides for the Rust programming language.','programming code developer'],
+    ['The Odin Project','www.theodinproject.com','Free curriculum for full-stack web development.','coding html css javascript programming'],
+    ['Wiktionary','en.wiktionary.org','Dictionary with definitions, pronunciations, and word origins.','language vocab reference'],
+    ['Project Gutenberg','www.gutenberg.org','A library of free e-books and public-domain literature.','reading books classics education'],
+    ['Internet Archive','archive.org','A digital library of books, software, video, audio, and archived websites.','wayback history library research'],
+    ['Library of Congress','www.loc.gov','American history, photographs, maps, and government collections.','library archives research primary sources'],
+    ['Smithsonian','www.si.edu','Museums and collections on art, history, culture, and science.','museum education'],
+    ['Khan Academy','www.khanacademy.org','Free lessons and practice in math, science, and other subjects.','education learning algebra school'],
+    ['MIT OpenCourseWare','ocw.mit.edu','Free course materials in science, engineering, and the humanities.','education university learning'],
+    ['OpenStax','openstax.org','Peer-reviewed free textbooks for college and high school.','education books online learning'],
+    ['WolframAlpha','www.wolframalpha.com','Computational answers for math, science, and other topics.','calculator equations numbers'],
+    ['Desmos','www.desmos.com','Graphing, scientific, and geometry calculators.','math algebra equations education'],
+    ['NASA','www.nasa.gov','Missions, space exploration, science, and astronomy imagery.','moon mars planets rockets telescopes'],
+    ['NOAA','www.noaa.gov','Weather, ocean, climate, and Earth science information.','environment forecasts storms'],
+    ['National Weather Service','www.weather.gov','U.S. weather forecasts, conditions, and alerts.','forecast storm rain temperature'],
+    ['USGS','www.usgs.gov','U.S. geological research, maps, and earthquake data.','geography rocks environment science'],
+    ['Our World in Data','ourworldindata.org','Charts and research on global health, energy, and population.','statistics science development economics'],
+    ['World Bank Open Data','data.worldbank.org','Global indicators on development, population, and the economy.','finance statistics economics countries'],
+    ['PubMed','pubmed.ncbi.nlm.nih.gov','Search biomedical and life sciences research citations.','medicine health research science'],
+    ['arXiv','arxiv.org','Research preprints in physics, mathematics, and computer science.','papers research academia machine learning'],
+    ['DOAJ','doaj.org','Directory of peer-reviewed open-access journals.','papers research academia publishing'],
+    ['Reuters','www.reuters.com','World news, politics, business, and markets.','journalism headlines economy'],
+    ['AP News','apnews.com','National and international news from the Associated Press.','journalism headlines stories'],
+    ['BBC','www.bbc.com','International news, features, culture, and science.','journalism headlines media'],
+    ['NPR','www.npr.org','News, radio, music, and podcasts.','media audio journalism headlines'],
+    ['Bandcamp','bandcamp.com','Discover music from independent artists and labels.','audio songs albums'],
+    ['SoundCloud','soundcloud.com','Stream music and audio from artists and creators.','songs podcasts listening'],
+    ['Vimeo','vimeo.com','Video hosting and films from creative communities.','movies media filmmaking'],
+    ['Wikimedia Commons','commons.wikimedia.org','Freely licensed images, illustrations, audio, and video.','photo pictures art media copyright'],
+    ['Unsplash','unsplash.com','Browse photographs and visual inspiration.','photo pictures design images'],
+    ['Google Maps','maps.google.com','Find businesses, places, and routes.','maps directions travel navigation'],
+    ['Openverse','openverse.org','Search openly licensed media and public-domain images.','art pictures photo audio creative commons']
+  ];
+  const hostOf = url => {try{return new URL(url).hostname.replace(/^www\./,'');}catch{return '';}};
+  const siteUrl = item => 'https://'+item[1]+'/';
+  const internal = {home:'New tab',directory:'Site directory',bookmarks:'Bookmarks',history:'History',settings:'Settings',results:'Outpost Search'};
+  let engine = load('engine','outpost');
+  if(!Object.hasOwn(engines,engine)) engine='outpost';
+  let bookmarks = load('bookmarks',[]);
+  let history = load('history',[]);
+  if(!Array.isArray(bookmarks)) bookmarks=[];
+  if(!Array.isArray(history)) history=[];
+  let id = 1, active=1;
+  let tabs = [{id,entries:[{type:'home'}],pos:0}];
+  const tab = () => tabs.find(t=>t.id===active);
+  const view = () => tab().entries[tab().pos];
+  const titleOf = v => v.name || internal[v.type] || 'Site preview';
+  const HTTP = /^https?:\/\//i;
+  const webUrl = value => {
+    const raw = value.trim();
+    const looksLikeHost = /^(?:localhost|(?:[\p{L}\d](?:[\p{L}\d-]*[\p{L}\d])?\.)+(?:[\p{L}\d-]{2,}|\d)|\[[a-f\d:]+\])(?::\d+)?(?:[/?#].*)?$/iu;
+    if(!HTTP.test(raw) && !looksLikeHost.test(raw)) return '';
+    try {const u=new URL(HTTP.test(raw)?raw:'https://'+raw);return HTTP.test(u.href)&&!u.username&&!u.password?u.href:'';} catch{return '';}
+  };
+  function record(v) {
+    if(!['page','results','external'].includes(v.type)) return;
+    const key=v.type==='results'?'search:'+v.q:v.url;
+    history=[{...v,key,time:Date.now()},...history.filter(h=>h.key!==key)].slice(0,80);
+    persist('history',history);
+  }
+  function go(v, log=true){
+    const t=tab();
+    t.entries.splice(t.pos+1);
+    t.entries.push(v);t.pos++;
+    if(log) record(v);
+    render();
+  }
+  function goPage(url,name){
+    const safe=webUrl(url);
+    if(safe) go({type:'page',url:safe,name:name||hostOf(safe)});
+  }
+  function search(query){
+    const q=query.trim();if(!q)return;
+    const url=webUrl(q);
+    if(url){goPage(url);return;}
+    if(HTTP.test(q)||/^(javascript|data|file|chrome|blob):/i.test(q)){
+      $('#status').textContent='Enter a valid HTTP or HTTPS address.';
+      return;
+    }
+    if(engine==='outpost'){go({type:'results',q});return;}
+    const [name,base]=engines[engine];
+    const target=base+encodeURIComponent(q);
+    window.open(target,'_blank','noopener,noreferrer');
+    go({type:'external',q,url:target,name});
+  }
+  function newTab(){
+    tabs.push({id:++id,entries:[{type:'home'}],pos:0});active=id;render();
+    $('#tabs .active')?.scrollIntoView({block:'nearest',inline:'nearest'});
+    $('#address').focus({preventScroll:true});
+  }
+  function closeTab(which){
+    if(tabs.length===1){tabs[0].entries=[{type:'home'}];tabs[0].pos=0;render();return;}
+    const i=tabs.findIndex(t=>t.id===which);
+    tabs.splice(i,1);
+    if(which===active) active=tabs[Math.max(0,i-1)].id;
+    render();
+  }
+  const status = (message) => {$('#status').textContent=message;};
+  const art = () => {
+    let paths='';
+    for(let i=0;i<17;i++){
+      let coords=[];
+      for(let j=0;j<=140;j++){
+        const a=j/140*Math.PI*2;
+        const r=(28+i*10.4)*(1+.12*Math.sin(a*3+0.2+i*.045)+.075*Math.cos(a*5-.67)+.085*Math.sin(a+1.9));
+        coords.push((294+Math.cos(a)*r*1.35).toFixed(1)+' '+(99+Math.sin(a)*r*.69+Math.cos(a)*r*.17).toFixed(1));
+      }
+      paths+='<path d="M'+coords.join('L')+'Z" fill="none" stroke="'+(i%5===0?'#d8ed80':'#90a87e')+'" stroke-opacity="'+(i%5===0?'.74':'.49')+'" stroke-width="'+(i%5===0?'1.16':'.8')+'"/>';
+    }
+    return '<svg class="field-art" viewBox="0 0 540 240" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#a9bf9f" stroke-opacity=".22" stroke-width="1"/></pattern><linearGradient id="edge"><stop stop-color="#000"/><stop offset=".27" stop-color="#fff"/></linearGradient><mask id="fade"><rect width="540" height="240" fill="url(#edge)"/></mask></defs><g mask="url(#fade)"><rect width="540" height="240" fill="url(#grid)"/>'+paths+'<path d="M280 99h28m-14-14v28" stroke="#e5f6a4" stroke-width="1"/><circle cx="294" cy="99" r="4" fill="none" stroke="#e5f6a4"/><text x="460" y="216" fill="#c5d4ba" font-family="monospace" font-size="12" letter-spacing="2">FIG. 01</text></g></svg>';
+  };
+  const finder = (value='') => '<section class="search-panel" aria-label="Search">'+
+    '<form class="search-box" id="search-form">'+icon('search')+'<label for="query" class="visually-hidden">Search or enter a website URL</label><input id="query" type="text" maxlength="1600" inputmode="search" placeholder="Search or enter URL" autocomplete="off" spellcheck="false" value="'+esc(value)+'"><button class="action" type="submit">Search '+icon('right')+'</button></form>'+
+    '<div class="engine-row" role="group" aria-label="Search engine"><span class="label">Search with</span>'+Object.entries(engines).map(([k,[name,,mark]])=>'<button class="engine" type="button" data-engine="'+k+'" aria-pressed="'+(k===engine)+'">'+(k==='outpost'?icon('compass'):'<span class="engine-symbol" aria-hidden="true">'+mark+'</span>')+esc(name)+'</button>').join('')+'</div><p class="engine-info" id="engine-info">'+engineText()+'</p></section>';
+  const engineText=()=>engine==='outpost'?'Outpost searches '+sites.length+' hand-picked websites. Choose another engine to search the wider web.':engines[engine][0]+' searches the web and opens its results in a regular browser tab.';
+  function heading(k,title,sub='',actions=''){
+    return '<div class="page-head"><div><p class="eyebrow">'+esc(k)+'</p><h1>'+esc(title)+'</h1>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div>'+actions+'</div>';
+  }
+  const openLink = (url,label='Open in browser tab',primary=true) => '<a class="'+(primary?'action':'sub-action')+'" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(label)+icon('external')+'</a>';
+  const matching = q => {
+    const parts=[...new Set(q.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[])];
+    return sites.map((s,i)=>{
+      const [title,host,desc,tags]=s.map(x=>x.toLowerCase());
+      const corpus=[title,host,desc,tags].join(' ');
+      if(!parts.length||!parts.every(p=>corpus.includes(p)))return null;
+      const rank=parts.reduce((total,p)=>total+(title.includes(p)?8:0)+(host.includes(p)?5:0)+(tags.includes(p)?3:0)+(desc.includes(p)?1:0),0);
+      return {s,i,rank};
+    }).filter(Boolean).sort((a,b)=>b.rank-a.rank||a.s[0].localeCompare(b.s[0]));
+  };
+  function rows(items) {
+    return '<div class="list">'+items.map(({s,i})=>'<article class="result"><button class="result-open" data-site="'+i+'"><span class="host">'+esc(s[1])+'</span><strong>'+esc(s[0])+'</strong><span>'+esc(s[2])+'</span></button><a class="icon-button" href="'+siteUrl(s)+'" target="_blank" rel="noopener noreferrer" aria-label="Open '+esc(s[0])+' in browser tab" title="Open in browser tab">'+icon('external')+'</a></article>').join('')+'</div>';
+  }
+  function home(){
+    return '<section class="hero">'+art()+'<div class="hero-text"><p class="eyebrow"><span class="dot"></span> Start page</p><h1>Find your next stop.</h1><p>Search your way, jump straight to a site, or explore the Outpost directory.</p></div></section>'+finder()+
+    '<section class="quick"><div class="section-head"><h2>Quick access</h2><span class="label">Pinned destinations</span></div><div class="shortcut-grid">'+['book','code','play','map'].map((k,i)=>'<button class="shortcut" data-site="'+i+'"><span class="shortcut-icon">'+icon(k)+'</span><span><span class="shortcut-name">'+sites[i][0]+'</span><span class="shortcut-host">'+hostOf(siteUrl(sites[i]))+'</span></span>'+icon('diagonal')+'</button>').join('')+'</div></section>';
+  }
+  function content(v){
+    if(v.type==='home')return home();
+    if(v.type==='directory')return heading('Explore','Site directory',sites.length+' hand-picked websites. Search by site name or topic with Outpost.')+finder()+rows(sites.map((s,i)=>({s,i})).sort((a,b)=>a.s[0].localeCompare(b.s[0])));
+    if(v.type==='results'){
+      const found=matching(v.q);
+      return heading('Outpost Search','Results for “'+v.q+'”',found.length+' '+(found.length===1?'match':'matches')+' in the Outpost directory.')+finder(v.q)+(found.length?rows(found):'<p class="notice" style="margin-top:16px">No sites match those words. Try a broader topic, or select a web search engine and search again.</p>');
+    }
+    if(v.type==='external')return heading('Web search','Search with '+v.name,'Query: '+v.q)+finder(v.q)+'<div class="list"><p class="notice">Results open in a regular browser tab. If no tab opened, use the button below.</p><div>'+openLink(v.url,'Open '+v.name+' results')+'</div></div>';
+    if(v.type==='page'){
+      const https=v.url.startsWith('https:');
+      return heading('Site preview',v.name,v.url,'<div class="view-actions">'+openLink(v.url)+'</div>')+
+        '<p class="notice">'+(https?'Some sites block in-page previews or limit sign-in and other features. If the preview is blank or broken, open the site in a regular tab.':'This is an HTTP address. Open it in a regular tab; Outpost only previews HTTPS sites.')+'</p>'+
+        (https?'<iframe class="frame" title="Preview of '+esc(v.name)+'" sandbox="allow-scripts" referrerpolicy="no-referrer" src="'+esc(v.url)+'"></iframe>':'');
+    }
+    if(v.type==='bookmarks'||v.type==='history'){
+      const saved=v.type==='bookmarks';
+      const items=saved?bookmarks:history;
+      const hint=saved?'Use the star by the address bar to save a site.':'This is Outpost’s own history, not your browser’s history.';
+      return heading('Workspace',internal[v.type],hint,!saved&&items.length?'<button class="sub-action" id="clear-history">Clear history</button>':'')+(items.length?'<div class="list">'+items.map((item,i)=>'<article class="result"><button class="result-open" data-record="'+i+'"><strong>'+esc(item.name||(item.q?'Outpost: '+item.q:hostOf(item.url)))+'</strong><span>'+esc(saved?item.url:(item.q||item.url))+'</span></button>'+(saved?'<button class="icon-button" data-delete="'+i+'" aria-label="Remove bookmark for '+esc(item.name)+'" title="Remove bookmark">'+icon('x')+'</button>':'')+'</article>').join('')+'</div>':'<p class="empty">'+(saved?'No bookmarks yet.':'No history yet.')+'</p>');
+    }
+    return heading('Workspace','Settings','Choose how Outpost searches and see what it can do inside Chrome.')+'<div class="settings"><section class="setting"><h2>Search engine</h2><p>Applies to the address bar and search box.</p><label for="default-engine" class="visually-hidden">Default search engine</label><select id="default-engine">'+Object.entries(engines).map(([key,[name]])=>'<option value="'+key+'"'+(key===engine?' selected':'')+'>'+name+'</option>').join('')+'</select></section><section class="setting"><h2>Chrome extensions still apply</h2><p>Outpost is a website, not a separate browser engine. Chrome extensions can still affect it and the sites it loads. To browse without a particular extension, open Outpost in a separate <a href="https://support.google.com/chrome/answer/2364824?hl=en" target="_blank" rel="noopener noreferrer">Chrome profile</a> where that extension isn’t installed.</p></section><section class="setting"><h2>Previews and sign-in</h2><p>Not all sites can load inside Outpost. Use the regular browser tab for sign-ins, downloads, and sites that block previews. Outpost’s Back and Forward buttons track addresses opened from Outpost, not links clicked inside a preview.</p></section><section class="setting"><h2>Local data</h2><p>The Outpost directory searches in this page without sending your query to a search service. When you select an external provider, that provider receives the query. Outpost keeps bookmarks, recent activity, and the selected engine in this browser when storage is available; otherwise they last until you reload.</p></section></div>';
+  }
+  function render(){
+    const t=tab(),v=view();
+    $('#tabs').innerHTML=tabs.map(t=>{const current=t.entries[t.pos],name=titleOf(current);return '<div class="tab '+(t.id===active?'active':'')+'"><button class="tab-open" '+(t.id===active?'aria-current="true"':'')+' data-tab="'+t.id+'" title="'+esc(name)+'">'+icon(current.url?'globe':'compass')+'<span class="tab-title">'+esc(name)+'</span></button><button class="tab-close" data-close="'+t.id+'" aria-label="Close '+esc(name)+'" title="Close tab">'+icon('x')+'</button></div>';}).join('');
+    $('#back').disabled=t.pos===0;
+    $('#forward').disabled=t.pos===t.entries.length-1;
+    $('#reload').disabled=v.type!=='page'||!v.url.startsWith('https:');
+    $('#address').value=v.url||v.q||'';
+    const saved=Boolean(v.url&&bookmarks.some(w=>w.url===v.url));
+    $('#save').disabled=!v.url;
+    $('#save').classList.toggle('saved',saved);
+    $('#save').setAttribute('aria-pressed',String(saved));
+    $('#save').title=saved?'Remove bookmark':'Bookmark this page';
+    $('#save').setAttribute('aria-label',$('#save').title);
+    document.querySelectorAll('.rail [data-page]').forEach(b=>b.dataset.page===v.type?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+    $('#screen').innerHTML=content(v);
+    status(v.type==='results'?'Outpost directory search':v.type==='page'?'Site preview':v.type==='external'?'External search':'Ready to browse');
+  }
+  document.querySelectorAll('[data-icon]').forEach(el=>{el.innerHTML=icon(el.dataset.icon);});
+  document.addEventListener('submit',e=>{
+    if(e.target.id!=='address-form'&&e.target.id!=='search-form')return;
+    e.preventDefault();
+    const previous=view();
+    search(e.target.querySelector('input').value);
+    if(previous!==view())$('#main').focus();
+  });
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('button');
+    if(!b)return;
+    const d=b.dataset;
+    if(d.page||b.id==='brand'||b.id==='home-button'){
+      const type=d.page||'home';
+      if(view().type!==type)go({type});
+    }else if(d.tab){
+      active=Number(d.tab);render();$('#tabs .active .tab-open')?.focus({preventScroll:true});
+    }else if(d.close){closeTab(Number(d.close));$('#tabs .active .tab-open')?.focus({preventScroll:true});}
+    else if(d.site!==undefined){const s=sites[Number(d.site)];if(s)goPage(siteUrl(s),s[0]);}
+    else if(d.engine){
+      engine=d.engine;persist('engine',engine);
+      document.querySelectorAll('[data-engine]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.engine===engine)));
+      $('#engine-info').textContent=engineText();
+    }else if(d.delete!==undefined){
+      bookmarks.splice(Number(d.delete),1);persist('bookmarks',bookmarks);render();status('Bookmark removed.');
+    }else if(d.record!==undefined){
+      const item=(view().type==='bookmarks'?bookmarks:history)[Number(d.record)];
+      if(item?.type==='results'){go({type:'results',q:item.q});}
+      else if(item?.type==='external'&&view().type==='history'){go({type:'external',name:item.name,q:item.q,url:item.url});}
+      else if(item?.url){goPage(item.url,item.name);}
+    }else if(b.id==='new-tab')newTab();
+    else if(b.id==='back'){tab().pos--;render();}
+    else if(b.id==='forward'){tab().pos++;render();}
+    else if(b.id==='reload'){render();status('Preview reloaded.');}
+    else if(b.id==='clear-history'){
+      history=[];persist('history',history);render();status('Outpost history cleared.');
+    }else if(b.id==='save'){
+      const {url,name}=view();if(!url)return;
+      const found=bookmarks.some(w=>w.url===url);
+      bookmarks=found?bookmarks.filter(w=>w.url!==url):[{url,name},...bookmarks];
+      const durable=persist('bookmarks',bookmarks);
+      render();
+      status(found?'Bookmark removed.':durable?'Bookmark saved.':'Bookmark saved until you reload.');
+    }
+  });
+  document.addEventListener('change',e=>{if(e.target.id==='default-engine'){engine=e.target.value;persist('engine',engine);status('Search engine set to '+engines[engine][0]+'.');}});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest('input, textarea, select, [contenteditable]')){
+      e.preventDefault();$('#address').focus();$('#address').select();
+    }
+  });
+  $('#status').setAttribute('role','status');
+  render();
+})();
+</script>
+</body>
+</html>
